@@ -1,0 +1,26 @@
+[
+  {
+    "customer_id": "CUST-1001",
+    "name": "Olivia Chen",
+    "follow_up_date": "2025-01-15",
+    "status": "Pending"
+  },
+  {
+    "customer_id": "CUST-1002",
+    "name": "Marcus Rivera",
+    "follow_up_date": "2025-02-20",
+    "status": "COMPLETED"
+  },
+  {
+    "customer_id": "CUST-1003",
+    "name": "Priya Shah",
+    "follow_up_date": "2099-12-31",
+    "status": "pending"
+  },
+  {
+    "customer_id": "CUST-1004",
+    "name": "Jamie Wilson",
+    "follow_up_date": "2025-03-08",
+    "status": "pending"
+  }
+]

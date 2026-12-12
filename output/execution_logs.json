@@ -1,0 +1,32 @@
+[
+  {
+    "timestamp": "2026-12-12T10:20:11.008470+00:00",
+    "event_id": "manual-6fc5957641047f5386a7",
+    "action": "generate_draft",
+    "result": "success",
+    "attempt": 1
+  },
+  {
+    "timestamp": "2026-12-12T10:20:11.012087+00:00",
+    "event_id": "manual-181bb99d6b7c98964ae1",
+    "action": "decide_follow_up",
+    "result": "skipped",
+    "attempt": 1,
+    "detail": "completed"
+  },
+  {
+    "timestamp": "2026-12-12T10:20:11.015118+00:00",
+    "event_id": "manual-87f243d826009c60e4b5",
+    "action": "decide_follow_up",
+    "result": "skipped",
+    "attempt": 1,
+    "detail": "future_dated"
+  },
+  {
+    "timestamp": "2026-12-12T10:20:11.019563+00:00",
+    "event_id": "manual-389ec9b1a8d881e45187",
+    "action": "generate_draft",
+    "result": "success",
+    "attempt": 1
+  }
+]

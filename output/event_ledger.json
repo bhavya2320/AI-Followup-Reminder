@@ -1,0 +1,18 @@
+{
+  "manual-6fc5957641047f5386a7": {
+    "outcome": "processed",
+    "draft_id": "draft_710c3053382f51108a63"
+  },
+  "manual-181bb99d6b7c98964ae1": {
+    "outcome": "skipped",
+    "detail": "completed"
+  },
+  "manual-87f243d826009c60e4b5": {
+    "outcome": "skipped",
+    "detail": "future_dated"
+  },
+  "manual-389ec9b1a8d881e45187": {
+    "outcome": "processed",
+    "draft_id": "draft_a843811a3cb12d3022c2"
+  }
+}
