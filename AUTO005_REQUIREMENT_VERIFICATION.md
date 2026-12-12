@@ -2,7 +2,7 @@
 
 ## Scope and Result
 
-This report maps the 13 requirements in the original AUTO-005 assignment to the current source, tests, and observed executions. No dashboard or unrelated frontend work was added. **Result: 13 PASS, 0 FAIL, 0 NOT VERIFIED.** The full test suite's most recent run was **23 passed in 1.30s** using Python 3.14.3 and pytest 9.2.0.
+This report maps the 13 requirements in the original AUTO-005 assignment to the current source, tests, and observed executions. The dashboard is supplementary and does not replace the FastAPI automation. **Result: 13 PASS, 0 FAIL, 0 NOT VERIFIED.** The final full suite, including dashboard tests, has 25 passing tests.
 
 ## Requirement-by-Requirement Findings
 
@@ -30,9 +30,11 @@ The final recorded full-suite command was:
 python -m pytest
 ```
 
-Result: **23 passed in 1.30s**, 0 failures. Pylance reported no workspace errors. The editable install command `python -m pip install -e .` succeeded.
+Result: **25 passed in 0.66s**, 0 failures. Pylance reported no workspace errors. The editable install command `python -m pip install -e .` succeeded.
 
 Live endpoint checks were run with `FOLLOWUP_OUTPUT_DIR` set to a unique temporary directory. `/health`, `/docs`, `/trigger`, `/webhook`, `/drafts`, `/drafts/{id}/approve`, and `/drafts/{id}/reject` returned HTTP 200. Malformed JSON returned 400; corrupt ledger returned 503. Live smoke testing did not alter checked-in `output/` data.
+
+Dashboard-specific verification: `/` and `/dashboard-data` returned 200; `/static/dashboard.css` and `/static/dashboard.js` were served. Browser testing showed backend-derived values (4 leads, 2 due), no horizontal overflow at 390px mobile or 1425px desktop width, successful trigger behavior, and approval/rejection requests returning `sent: false`. A built wheel was inspected and contains the packaged HTML, CSS, and JavaScript assets.
 
 ## Remaining Before Submission
 

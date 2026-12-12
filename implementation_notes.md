@@ -4,7 +4,8 @@
 
 The project separates HTTP routing, orchestration, domain decisions, validation, JSON persistence, and audit logging:
 
-- `main.py` exposes the ASGI application. `src/ai_followup_reminder/api.py` defines health, manual trigger, webhook, draft listing, approval, and rejection routes.
+- `main.py` exposes the ASGI application. `src/ai_followup_reminder/api.py` defines the dashboard, dashboard data, health, manual trigger, webhook, draft listing, approval, and rejection routes.
+- `src/ai_followup_reminder/static/` contains the dependency-free HTML, CSS, and JavaScript dashboard. It reads `/dashboard-data` and calls the existing trigger and draft decision endpoints.
 - `automation.py` coordinates event validation, mock lookup, single and batch processing, due-date decisions, retry handling, idempotency, and audit events.
 - `models.py`, `validator.py`, `decision.py`, and `reminder.py` contain the domain models and behavior-focused functions.
 - `storage.py` reads mock JSON records and writes JSON atomically. `logger.py` records execution events without customer names, IDs, or message bodies.
@@ -27,13 +28,13 @@ The sample data contains two overdue pending leads, one completed lead, and one 
 
 ## Test Evidence
 
-Run `python -m pytest` from the repository root. The final recorded run in this workspace used Python 3.14.3 and pytest 9.2.0: **23 passed in 1.30s**. Coverage includes due, future, completed, invalid, malformed and empty inputs; batch events; transient retry recovery and exhaustion; repeated events; approval and rejection; output JSON; and log privacy.
+Run `python -m pytest` from the repository root. The final recorded run in this workspace used Python 3.14.3 and pytest 9.2.0: **25 passed in 0.66s**. Coverage includes due, future, completed, invalid, malformed and empty inputs; batch events; transient retry recovery and exhaustion; repeated events; approval and rejection; output JSON; log privacy; and dashboard data/page delivery.
 
-The editable install succeeded with `python -m pip install -e .`. Live checks returned HTTP 200 for `/health`, `/docs`, `/trigger`, `/webhook`, `/drafts`, approval, and rejection. Outputs for live API checks were redirected to a temporary directory.
+The editable install succeeded with `python -m pip install -e .`. Live checks returned HTTP 200 for `/`, `/dashboard-data`, `/health`, `/docs`, `/trigger`, `/webhook`, `/drafts`, approval, and rejection. Browser checks verified 390px mobile and 1425px desktop viewports without horizontal overflow, live summary values, trigger behavior, and approval/rejection actions returning `sent: false`. A built wheel includes the three static assets. Outputs for live API checks were redirected to a temporary directory.
 
 ## GitHub Preparation
 
-The workspace is not currently a Git repository (`git status` reported that no `.git` directory exists). Before GitHub submission, initialize Git, inspect the staged files, create the initial commit, create or select a GitHub repository, add its remote, and push. `.gitignore` excludes the virtual environment, local VS Code settings, caches, and editable-build metadata.
+The workspace is on `main` tracking `origin/main`. The dashboard implementation and docs are new working-tree changes; review them, run tests, commit, and push before treating this dashboard revision as submitted. `.gitignore` excludes the virtual environment, local VS Code settings, caches, and editable-build metadata.
 
 ## PowerPoint Outline
 
@@ -42,7 +43,7 @@ The workspace is not currently a Git repository (`git status` reported that no `
 3. **Workflow:** event intake, idempotency, normalization, eligibility, draft generation, human decision.
 4. **Implementation:** modules, atomic JSON writes, bounded retries, and privacy-conscious logs.
 5. **Safety:** pending approval, approved/rejected states, and no external messaging integration.
-6. **Testing:** 23 passing tests, fixed-date injection, isolated temporary files, retry simulation.
+6. **Testing:** 25 passing tests, fixed-date injection, isolated temporary files, retry simulation, responsive dashboard verification.
 7. **Results:** show the actual test summary and live API checks.
 8. **Demo:** capture `/docs`, a batch webhook response, pending/approved/rejected drafts with `sent: false`, and the test summary. Use only synthetic data.
 

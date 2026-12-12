@@ -76,3 +76,52 @@ def test_corrupt_ledger_returns_service_unavailable(service, due_lead):
 
     assert response.status_code == 503
     assert response.json()["detail"] == "event_ledger_unavailable"
+
+
+def test_dashboard_route_serves_page_and_static_assets(service):
+    app = create_app(service)
+
+    page = request(app, "GET", "/")
+    stylesheet = request(app, "GET", "/static/dashboard.css")
+    script = request(app, "GET", "/static/dashboard.js")
+
+    assert page.status_code == 200
+    assert "Follow-up overview" in page.text
+    assert stylesheet.status_code == 200
+    assert "@media" in stylesheet.text
+    assert script.status_code == 200
+    assert "dashboard-data" in script.text
+
+
+def test_dashboard_data_uses_live_connector_and_output_counts(service, due_lead):
+    records = [
+        due_lead,
+        {**due_lead, "customer_id": "TEST-FUTURE", "follow_up_date": "2099-01-01"},
+        {**due_lead, "customer_id": "TEST-DONE", "status": "completed"},
+        {**due_lead, "customer_id": "TEST-INVALID", "follow_up_date": "bad-date"},
+    ]
+    service.connector.store.write(records)
+    service.process_event({"event_id": "evt-dashboard", "lead": due_lead})
+    service.logger.record(
+        event_id="evt-dashboard-retry",
+        action="generate_draft",
+        result="failed",
+        attempt=3,
+        detail="retry_limit_reached",
+    )
+
+    response = request(create_app(service), "GET", "/dashboard-data")
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["summary"] == {
+        "total_leads": 4,
+        "due_followups": 1,
+        "pending_approvals": 1,
+        "generated_drafts": 1,
+    }
+    assert body["due_reminders"][0]["customer_id"] == "TEST-100"
+    assert body["validation_errors"][0]["customer_id"] == "TEST-INVALID"
+    assert body["retry_events"][0]["event_id"] == "evt-dashboard-retry"
+    assert body["last_activity"] is not None
+    assert body["delivery_enabled"] is False

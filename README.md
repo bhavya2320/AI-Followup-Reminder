@@ -31,7 +31,7 @@ Start the local API:
 python -m uvicorn main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` for the interactive API. `POST /trigger` manually loads and evaluates all records in `data/mock_leads.json`. `POST /webhook` accepts an incoming event such as:
+Open `http://127.0.0.1:8000/` for the responsive operations dashboard or `http://127.0.0.1:8000/docs` for the interactive API. The dashboard reads live data from `GET /dashboard-data`; `POST /trigger` manually loads and evaluates all records in `data/mock_leads.json`. `POST /webhook` accepts an incoming event such as:
 
 ```json
 {
@@ -46,6 +46,8 @@ Open `http://127.0.0.1:8000/docs` for the interactive API. `POST /trigger` manua
 ```
 
 Alternatively, send `{"event_id":"assessment-event-002","customer_id":"CUST-1001"}` to resolve a record from the mock data connector. For a batch, provide a `leads` array instead of `lead`; each record is validated and decided independently, while the parent event ID is idempotent. `GET /drafts` lists drafts. `POST /drafts/{draft_id}/approve` changes a draft to `approved`, and `POST /drafts/{draft_id}/reject` changes it to `rejected`; both decisions leave `sent` as `false`. Opposite decisions conflict with an existing final decision. `GET /health` reports application status.
+
+The dashboard displays live lead totals, due follow-ups, approvals, generated drafts, lead status, event logs, validation errors, and retries. Use **Trigger automation** to run the existing manual trigger. Pending drafts can be approved or rejected from the interface; those actions only update local state and never send a message. The dashboard and API are intended for local assessment use and do not include authentication.
 
 For a terminal-only manual run:
 
