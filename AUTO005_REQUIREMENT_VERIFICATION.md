@@ -2,7 +2,7 @@
 
 ## Scope and Result
 
-This report maps the 13 requirements in the original AUTO-005 assignment to the current source, tests, and observed executions. The dashboard is supplementary and does not replace the FastAPI automation. **Result: 13 PASS, 0 FAIL, 0 NOT VERIFIED.** The final full suite, including dashboard tests, has 25 passing tests.
+This report maps the 13 requirements in the original AUTO-005 assignment to the current source, tests, and observed executions. The dashboard is supplementary and does not replace the FastAPI automation. **Result: 13 PASS, 0 FAIL, 0 NOT VERIFIED.** The final full suite, including dashboard and path tests, has 28 passing tests.
 
 ## Requirement-by-Requirement Findings
 
@@ -30,15 +30,19 @@ The final recorded full-suite command was:
 python -m pytest
 ```
 
-Result: **25 passed in 0.66s**, 0 failures. Pylance reported no workspace errors. The editable install command `python -m pip install -e .` succeeded.
+Result: **28 passed in 1.32s**, 0 failures. Pylance reported no workspace errors. The editable install command `python -m pip install -e .` succeeded.
 
 Live endpoint checks were run with `FOLLOWUP_OUTPUT_DIR` set to a unique temporary directory. `/health`, `/docs`, `/trigger`, `/webhook`, `/drafts`, `/drafts/{id}/approve`, and `/drafts/{id}/reject` returned HTTP 200. Malformed JSON returned 400; corrupt ledger returned 503. Live smoke testing did not alter checked-in `output/` data.
 
-Dashboard-specific verification: `/` and `/dashboard-data` returned 200; `/static/dashboard.css` and `/static/dashboard.js` were served. Browser testing showed backend-derived values (4 leads, 2 due), no horizontal overflow at 390px mobile or 1425px desktop width, successful trigger behavior, and approval/rejection requests returning `sent: false`. A built wheel was inspected and contains the packaged HTML, CSS, and JavaScript assets.
+Dashboard-specific verification: `/` and `/dashboard-data` returned 200; `/static/dashboard.css` and `/static/dashboard.js` were served. Browser testing showed backend-derived values (4 leads, 2 due), no horizontal overflow at 390px mobile or 1425px desktop width, successful trigger behavior, and approval/rejection requests returning `sent: false`. A built wheel contains the packaged HTML, CSS, JavaScript, and mock JSON.
+
+Render data-loading finding: the deployed endpoint returned zero leads. The pushed GitHub branch contains all four sample records, but the inspected pre-fix wheel omitted the repository-level JSON. The service derived the data path from the installed module and the JSON store silently initialized `[]` when the resolved file was absent. The fix adds the source JSON to wheel data, resolves source and installed-prefix paths without using CWD, and fails loudly if the mock file is missing. The wheel was installed locally and its trigger successfully loaded all four records from a different CWD.
+
+The deployed endpoint still returns zero at the time of this report because the local fix has not been committed or redeployed. Remote verification remains pending; after Render deploys this change, expect four leads and two due follow-ups before the manual trigger runs.
 
 ## Remaining Before Submission
 
-- The workspace is not currently a Git repository. Initialize Git, review staged files, commit, configure the GitHub remote, and push.
+- The workspace is on `main` tracking `origin/main`. Review, commit, and push this data-loading fix before Render can redeploy it.
 - `implementation_notes.md` is present and includes the system architecture, workflow, limitations, test evidence, and a slide outline.
 - The slide outline is not a PowerPoint file. Create a `.pptx` only if the assessment submission requires an actual deck, and capture screenshots using synthetic data.
 - Runtime evidence is from Python 3.14.3. The project declares Python 3.11+; Python 3.11 was not independently tested here.

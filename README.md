@@ -63,6 +63,8 @@ python -m ai_followup_reminder.trigger
 
 The output files are initialized as valid empty JSON. A manual trigger or webhook call populates them. Set `FOLLOWUP_DATA_DIR` and `FOLLOWUP_OUTPUT_DIR` to use alternate directories. Writes use temporary files and atomic replacement. The in-process lock protects concurrent requests in one application process; this lightweight JSON design is intended for a local single-instance assessment, not multi-worker production deployment.
 
+The canonical mock data stays in `data/mock_leads.json` and is bundled into wheels at `share/ai-followup-reminder/data/mock_leads.json`. Runtime paths resolve from the source tree or the installed data prefix, never from the process working directory. Relative `FOLLOWUP_DATA_DIR` and `FOLLOWUP_OUTPUT_DIR` overrides are anchored to the resolved application root. Startup fails clearly if the mock file is missing instead of silently creating an empty lead list.
+
 ## Tests
 
 ```powershell

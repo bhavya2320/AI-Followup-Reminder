@@ -18,6 +18,9 @@ where = ["src"]
 [tool.setuptools.package-data]
 ai_followup_reminder = ["static/*.html", "static/*.css", "static/*.js"]
 
+[tool.setuptools.data-files]
+"share/ai-followup-reminder/data" = ["data/mock_leads.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

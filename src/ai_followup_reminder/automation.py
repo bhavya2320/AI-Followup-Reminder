@@ -2,6 +2,7 @@
 
 import json
 import os
+import sysconfig
 from datetime import date, datetime, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -27,6 +28,38 @@ class DraftDecisionConflict(RuntimeError):
 
 
 FailureInjector = Callable[[int, LeadRecord, str], None]
+
+
+def resolve_runtime_paths(
+    module_file: Path,
+    data_dir_override: str | None = None,
+    output_dir_override: str | None = None,
+    *,
+    data_prefix: Path | None = None,
+) -> tuple[Path, Path]:
+    """Resolve mock and output paths for source and installed-package layouts."""
+    source_root = Path(module_file).resolve().parents[2]
+    install_prefix = data_prefix or Path(sysconfig.get_path("data"))
+    installed_root = install_prefix / "share" / "ai-followup-reminder"
+    application_root = (
+        source_root
+        if (source_root / "data" / "mock_leads.json").is_file()
+        else installed_root
+    )
+
+    data_dir = _resolve_directory(data_dir_override, application_root / "data", application_root)
+    output_dir = _resolve_directory(output_dir_override, application_root / "output", application_root)
+    mock_data_file = data_dir / "mock_leads.json"
+    if not mock_data_file.is_file():
+        raise FileNotFoundError(f"Mock lead JSON data file not found: {mock_data_file}")
+    return mock_data_file, output_dir
+
+
+def _resolve_directory(value: str | None, default: Path, application_root: Path) -> Path:
+    if value is None:
+        return default
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else application_root / path
 
 
 class AutomationService:
@@ -295,11 +328,13 @@ class AutomationService:
 
 
 def default_service() -> AutomationService:
-    root = Path(__file__).resolve().parents[2]
-    data_dir = Path(os.environ.get("FOLLOWUP_DATA_DIR", root / "data"))
-    output_dir = Path(os.environ.get("FOLLOWUP_OUTPUT_DIR", root / "output"))
+    data_file, output_dir = resolve_runtime_paths(
+        Path(__file__),
+        os.environ.get("FOLLOWUP_DATA_DIR"),
+        os.environ.get("FOLLOWUP_OUTPUT_DIR"),
+    )
     return AutomationService(
-        data_file=data_dir / "mock_leads.json",
+        data_file=data_file,
         drafts_file=output_dir / "reminder_drafts.json",
         logs_file=output_dir / "execution_logs.json",
         ledger_file=output_dir / "event_ledger.json",
